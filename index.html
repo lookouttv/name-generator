@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>嘉名天成 - 八字姓名生成器</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6b4c9a;
+            --primary-light: #8b6cb9;
+            --primary-dark: #4a3570;
+            --secondary: #c9a959;
+            --bg: #faf8f5;
+            --card-bg: #ffffff;
+            --text-main: #2d2d2d;
+            --text-sub: #666666;
+            --accent: #c9a959;
+            --shadow: 0 8px 30px rgba(107, 76, 154, 0.12);
+            --shadow-hover: 0 12px 40px rgba(107, 76, 154, 0.2);
+            --border: #e8e4df;
+            --success: #7cb342;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            line-height: 1.8;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(107, 76, 154, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(201, 169, 89, 0.03) 0%, transparent 50%),
+                linear-gradient(180deg, #faf8f5 0%, #f5f2ed 100%);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                padding: 40px 20px;
+            }
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 20px 40px;
+            position: relative;
+            margin-bottom: 40px;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 2px;
+        }
+
+        header h1 {
+            font-family: "Noto Serif SC", serif;
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 12px;
+            letter-spacing: 4px;
+        }
+
+        header h1 span {
+            color: var(--secondary);
+        }
+
+        header p {
+            font-size: 15px;
+            color: var(--text-sub);
+            letter-spacing: 2px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .card-title {
+            font-family: "Noto Serif SC", serif;
+            font-size: 20px;
+            color: var(--primary-dark);
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title::before {
+            content: '◆';
+            color: var(--secondary);
+            font-size: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-sub);
+            margin-bottom: 8px;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="date"],
+        .form-group select {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: all 0.3s;
+            background: #fafaf9;
+            color: var(--text-main);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(107, 76, 154, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .form-row {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .form-row.two-col {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .gender-group {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .gender-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 12px 20px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            transition: all 0.3s;
+            flex: 1;
+            justify-content: center;
+            min-width: 100px;
+        }
+
+        .gender-option:hover {
+            border-color: var(--primary-light);
+            background: rgba(107, 76, 154, 0.03);
+        }
+
+        .gender-option input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+        }
+
+        .gender-option input:checked + span {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .gender-option:has(input:checked) {
+            border-color: var(--primary);
+            background: rgba(107, 76, 154, 0.05);
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 18px 32px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            letter-spacing: 3px;
+            margin-top: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(107, 76, 154, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .result-section {
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bazi-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        @media (min-width: 768px) {
+            .bazi-info {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .bazi-item {
+            background: linear-gradient(145deg, #faf9f7, #f5f3ef);
+            padding: 20px 16px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .bazi-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(107, 76, 154, 0.1);
+        }
+
+        .bazi-item .label {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .bazi-item .value {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            font-family: "Noto Serif SC", serif;
+            letter-spacing: 3px;
+        }
+
+        .analysis-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        @media (min-width: 768px) {
+            .analysis-row {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .analysis-item {
+            background: linear-gradient(145deg, #fff, #fafaf9);
+            padding: 16px;
+            border-radius: 14px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .analysis-item .label {
+            font-size: 11px;
+            color: var(--text-sub);
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .analysis-item .value {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .wuxing-tip {
+            background: linear-gradient(145deg, #fdfbf5, #f8f4eb);
+            padding: 20px;
+            border-radius: 14px;
+            margin-bottom: 24px;
+            text-align: center;
+            border: 1px solid rgba(201, 169, 89, 0.3);
+        }
+
+        .wuxing-tip .label {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+        }
+
+        .wuxing-tip .value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--secondary);
+            font-family: "Noto Serif SC", serif;
+        }
+
+        .name-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .name-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 22px;
+            background: linear-gradient(145deg, #fafaf9, #f5f4f2);
+            border-radius: 14px;
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s;
+        }
+
+        .name-item:hover {
+            background: linear-gradient(145deg, #fff, #faf9f7);
+            transform: translateX(6px);
+            box-shadow: 0 6px 20px rgba(107, 76, 154, 0.1);
+        }
+
+        .name-item .full-name {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            font-family: "Noto Serif SC", serif;
+            letter-spacing: 4px;
+        }
+
+        .name-item .name-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+
+        .name-item .score {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary);
+            background: rgba(107, 76, 154, 0.08);
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .name-item .meaning {
+            font-size: 12px;
+            color: var(--text-sub);
+            max-width: 200px;
+            text-align: right;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-sub);
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .icon {
+            display: inline-block;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1><span>嘉</span>名天成</h1>
+        <p>八字循迹 · 五行相生 · 赐予佳名 · 福泽绵长</p>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h2 class="card-title">基本信息</h2>
+            <div class="form-group">
+                <label for="surname">姓氏</label>
+                <input type="text" id="surname" placeholder="请输入姓氏" maxlength="4">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="birthYear">出生年份</label>
+                    <select id="birthYear"></select>
+                </div>
+                <div class="form-group">
+                    <label for="birthMonth">出生月份</label>
+                    <select id="birthMonth"></select>
+                </div>
+                <div class="form-group">
+                    <label for="birthDay">出生日期</label>
+                    <select id="birthDay"></select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="birthHour">出生时辰</label>
+                    <select id="birthHour">
+                        <option value="子">子时 (23:00-01:00)</option>
+                        <option value="丑">丑时 (01:00-03:00)</option>
+                        <option value="寅">寅时 (03:00-05:00)</option>
+                        <option value="卯">卯时 (05:00-07:00)</option>
+                        <option value="辰">辰时 (07:00-09:00)</option>
+                        <option value="巳">巳时 (09:00-11:00)</option>
+                        <option value="午">午时 (11:00-13:00)</option>
+                        <option value="未">未时 (13:00-15:00)</option>
+                        <option value="申">申时 (15:00-17:00)</option>
+                        <option value="酉">酉时 (17:00-19:00)</option>
+                        <option value="戌">戌时 (19:00-21:00)</option>
+                        <option value="亥">亥时 (21:00-23:00)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="birthMinute">精确时间(可选)</label>
+                    <select id="birthMinute">
+                        <option value="">不详</option>
+                        <option value="0">00分</option>
+                        <option value="15">15分</option>
+                        <option value="30">30分</option>
+                        <option value="45">45分</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>性别</label>
+                    <div class="gender-group">
+                        <label class="gender-option">
+                            <input type="radio" name="gender" value="male" checked>
+                            <span>男</span>
+                        </label>
+                        <label class="gender-option">
+                            <input type="radio" name="gender" value="female">
+                            <span>女</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>名字字数</label>
+                    <div class="gender-group">
+                        <label class="gender-option">
+                            <input type="radio" name="nameLength" value="2" checked>
+                            <span>两个字</span>
+                        </label>
+                        <label class="gender-option">
+                            <input type="radio" name="nameLength" value="3">
+                            <span>三个字</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <button class="btn" onclick="generateNames()">生成名字</button>
+        </div>
+
+        <div class="result-section" id="resultSection">
+            <div class="card">
+                <h2 class="card-title">八字分析</h2>
+                <div class="bazi-info">
+                    <div class="bazi-item">
+                        <div class="label">年柱</div>
+                        <div class="value" id="yearPillar">--</div>
+                    </div>
+                    <div class="bazi-item">
+                        <div class="label">月柱</div>
+                        <div class="value" id="monthPillar">--</div>
+                    </div>
+                    <div class="bazi-item">
+                        <div class="label">日柱</div>
+                        <div class="value" id="dayPillar">--</div>
+                    </div>
+                    <div class="bazi-item">
+                        <div class="label">时柱</div>
+                        <div class="value" id="hourPillar">--</div>
+                    </div>
+                </div>
+                <div class="analysis-row">
+                    <div class="analysis-item">
+                        <div class="label">生肖</div>
+                        <div class="value" id="zodiac">--</div>
+                    </div>
+                    <div class="analysis-item">
+                        <div class="label">星座</div>
+                        <div class="value" id="constellation">--</div>
+                    </div>
+                    <div class="analysis-item">
+                        <div class="label">日主五行</div>
+                        <div class="value" id="dayElement">--</div>
+                    </div>
+                    <div class="analysis-item">
+                        <div class="label">命局五行</div>
+                        <div class="value" id="wuxing">--</div>
+                    </div>
+                </div>
+                <div class="wuxing-tip">
+                    <div class="label">喜用神</div>
+                    <div class="value" id="xiyongshen">--</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">候选名字</h2>
+                <div class="name-list" id="nameList"></div>
+            </div>
+        </div>
+
+        <footer>
+            本程序仅供娱乐参考，取名需综合考虑多方面因素
+        </footer>
+    </div>
+
+    <script>
+        const tianGan = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+        const diZhi = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+        const jiaZi = ['甲子', '乙丑', '丙寅', '丁卯', '戊辰', '己巳', '庚午', '辛未', '壬申', '癸酉', '甲戌', '乙亥', '丙子', '丁丑', '戊寅', '己卯', '庚辰', '辛巳', '壬午', '癸未', '甲申', '乙酉', '丙戌', '丁亥', '戊子', '己丑', '庚寅', '辛卯', '壬辰', '癸巳', '甲午', '乙未', '丙申', '丁酉', '戊戌', '己亥', '庚子', '辛丑', '壬寅', '癸丑', '甲辰', '乙巳', '丙午', '丁未', '戊申', '己酉', '庚戌', '辛亥', '壬子', '癸丑', '甲寅', '乙卯', '丙辰', '丁巳', '戊午', '己未', '庚申', '辛酉', '壬戌', '癸亥'];
+
+        const wuxingMap = {
+            '甲': '木', '乙': '木', '丙': '火', '丁': '火', '戊': '土', '己': '土',
+            '庚': '金', '辛': '金', '壬': '水', '癸': '水',
+            '子': '水', '丑': '土', '寅': '木', '卯': '木', '辰': '土', '巳': '火',
+            '午': '火', '未': '土', '申': '金', '酉': '金', '戌': '土', '亥': '水'
+        };
+
+        const wuxingStrength = {
+            '木': ['甲', '乙', '寅', '卯'],
+            '火': ['丙', '丁', '巳', '午'],
+            '土': ['戊', '己', '辰', '戌', '丑', '未'],
+            '金': ['庚', '辛', '申', '酉'],
+            '水': ['壬', '癸', '子', '亥']
+        };
+
+        const zodiacAnimals = ['鼠', '牛', '虎', '兔', '龙', '蛇', '马', '羊', '猴', '鸡', '狗', '猪'];
+
+        const constellations = [
+            { name: '水瓶座', start: [1, 20], end: [2, 18] },
+            { name: '双鱼座', start: [2, 19], end: [3, 20] },
+            { name: '白羊座', start: [3, 21], end: [4, 19] },
+            { name: '金牛座', start: [4, 20], end: [5, 20] },
+            { name: '双子座', start: [5, 21], end: [6, 21] },
+            { name: '巨蟹座', start: [6, 22], end: [7, 22] },
+            { name: '狮子座', start: [7, 23], end: [8, 22] },
+            { name: '处女座', start: [8, 23], end: [9, 22] },
+            { name: '天秤座', start: [9, 23], end: [10, 23] },
+            { name: '天蝎座', start: [10, 24], end: [11, 22] },
+            { name: '射手座', start: [11, 23], end: [12, 21] },
+            { name: '摩羯座', start: [12, 22], end: [1, 19] }
+        ];
+
+        const chineseNumber = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+
+        const nameChars = {
+            male: [
+                { char: '璟', wuxing: '木', meaning: '玉光环列，温润如玉' },
+                { char: '桓', wuxing: '木', meaning: '威武高大，栋梁之材' },
+                { char: '栩', wuxing: '木', meaning: '生动传神，才华出众' },
+                { char: '桉', wuxing: '木', meaning: '安宁祥和，芳香清远' },
+                { char: '桐', wuxing: '木', meaning: '梧桐高洁，凤凰来栖' },
+                { char: '霖', wuxing: '水', meaning: '甘霖普降，恩泽四方' },
+                { char: '瀚', wuxing: '水', meaning: '浩瀚如海，学识渊博' },
+                { char: '泽', wuxing: '水', meaning: '恩泽广被，仁德兼备' },
+                { char: '润', wuxing: '水', meaning: '润泽万物，温润如玉' },
+                { char: '沐', wuxing: '水', meaning: '润泽沐浴，惠风和畅' },
+                { char: '澜', wuxing: '水', meaning: '波澜壮阔，气度非凡' },
+                { char: '淳', wuxing: '水', meaning: '淳厚朴实，品德高尚' },
+                { char: '澈', wuxing: '水', meaning: '清澈明亮，纯净无瑕' },
+                { char: '渊', wuxing: '水', meaning: '渊深如海，学识深远' },
+                { char: '涵', wuxing: '水', meaning: '涵养深厚，包容万物' },
+                { char: '溪', wuxing: '水', meaning: '溪水潺潺，灵动清幽' },
+                { char: '漾', wuxing: '水', meaning: '水光潋滟，风采照人' },
+                { char: '澎', wuxing: '水', meaning: '澎拜向前，志存高远' },
+                { char: '炜', wuxing: '火', meaning: '光明璀璨，才华显耀' },
+                { char: '煜', wuxing: '火', meaning: '光照四方，声名远播' },
+                { char: '晟', wuxing: '火', meaning: '光明炽盛，前途无量' },
+                { char: '晔', wuxing: '火', meaning: '华美灿烂，光彩照人' },
+                { char: '曦', wuxing: '火', meaning: '晨曦初露，温暖和煦' },
+                { char: '熠', wuxing: '火', meaning: '熠熠生辉，光彩夺目' },
+                { char: '烁', wuxing: '火', meaning: '闪烁光芒，耀眼非凡' },
+                { char: '烨', wuxing: '火', meaning: '光彩照人，前程似锦' },
+                { char: '珩', wuxing: '水', meaning: '玉佩珍品，品格高洁' },
+                { char: '琦', wuxing: '木', meaning: '美玉珍奇，卓尔不凡' },
+                { char: '琰', wuxing: '火', meaning: '美玉光泽，纯洁无瑕' },
+                { char: '琛', wuxing: '金', meaning: '珍宝盈门，家世显赫' },
+                { char: '瑜', wuxing: '金', meaning: '美玉无瑕，品德高尚' },
+                { char: '璇', wuxing: '火', meaning: '美玉光华，旋转乾坤' },
+                { char: '瑾', wuxing: '木', meaning: '瑾瑜瑕玉，珍贵无比' },
+                { char: '璁', wuxing: '金', meaning: '玉石晶莹，品格高贵' },
+                { char: '璧', wuxing: '金', meaning: '和氏璧光，珍贵非常' },
+                { char: '锦', wuxing: '金', meaning: '锦绣前程，荣华富贵' },
+                { char: '铎', wuxing: '金', meaning: '乐器金声，威严庄重' },
+                { char: '钧', wuxing: '金', meaning: '千钧一发，力量非凡' },
+                { char: '钰', wuxing: '金', meaning: '珍贵金属，坚硬不屈' },
+                { char: '铭', wuxing: '金', meaning: '铭记于心，才华横溢' },
+                { char: '锡', wuxing: '金', meaning: '金属珍品，恩赐有加' },
+                { char: '镇', wuxing: '金', meaning: '安定稳重，镇压一方' },
+                { char: '锴', wuxing: '金', meaning: '金属坚硬，意志坚强' },
+                { char: '锐', wuxing: '金', meaning: '锐意进取，勇往直前' },
+                { char: '镛', wuxing: '金', meaning: '大钟悠扬，音乐雅致' },
+                { char: '儒', wuxing: '金', meaning: '儒雅君子，学识渊博' },
+                { char: '修', wuxing: '金', meaning: '修身养性，品德高尚' },
+                { char: '俊', wuxing: '火', meaning: '俊秀飘逸，才华出众' },
+                { char: '彦', wuxing: '木', meaning: '青年俊彦，才华横溢' },
+                { char: '彬', wuxing: '木', meaning: '文质彬彬，温文尔雅' },
+                { char: '逸', wuxing: '土', meaning: '超凡脱俗，飘逸如仙' },
+                { char: '卓', wuxing: '木', meaning: '卓尔不群，卓越不凡' },
+                { char: '远', wuxing: '土', meaning: '志向远大，前程似锦' },
+                { char: '安', wuxing: '土', meaning: '安宁祥和，一生平安' },
+                { char: '宁', wuxing: '火', meaning: '宁静致远，心平气和' },
+                { char: '熙', wuxing: '水', meaning: '熙来攘往，繁荣昌盛' },
+                { char: '泰', wuxing: '火', meaning: '国泰民安，顺遂吉祥' },
+                { char: '和', wuxing: '水', meaning: '和气致祥，以和为贵' },
+                { char: '谦', wuxing: '木', meaning: '谦谦君子，虚怀若谷' },
+                { char: '诚', wuxing: '金', meaning: '诚心诚意，品德端正' },
+                { char: '信', wuxing: '土', meaning: '信守承诺，信誉卓著' },
+                { char: '义', wuxing: '木', meaning: '义薄云天，正义凛然' },
+                { char: '礼', wuxing: '火', meaning: '知书达礼，温文尔雅' },
+                { char: '仁', wuxing: '金', meaning: '仁者爱人，仁德兼备' },
+                { char: '孝', wuxing: '水', meaning: '孝顺父母，孝敬长辈' },
+                { char: '德', wuxing: '火', meaning: '德高望重，品德高尚' },
+                { char: '厚', wuxing: '水', meaning: '厚德载物，仁厚待人' },
+                { char: '善', wuxing: '金', meaning: '善良敦厚，心存善念' },
+                { char: '嘉', wuxing: '木', meaning: '嘉言懿行，美好善良' },
+                { char: '懿', wuxing: '土', meaning: '懿德可嘉，品性端庄' },
+                { char: '荣', wuxing: '木', meaning: '荣华富贵，光耀门楣' },
+                { char: '华', wuxing: '水', meaning: '才华横溢，华彩篇章' },
+                { char: '冠', wuxing: '木', meaning: '冠绝一时，卓尔不群' },
+                { char: '豪', wuxing: '水', meaning: '豪情壮志，气概非凡' },
+                { char: '轩', wuxing: '土', meaning: '气宇轩昂，仪表堂堂' },
+                { char: '昂', wuxing: '木', meaning: '昂首阔步，志向高远' },
+                { char: '凌', wuxing: '火', meaning: '凌云壮志，气冲霄汉' },
+                { char: '霄', wuxing: '水', meaning: '直上云霄，志存高远' },
+                { char: '汉', wuxing: '水', meaning: '气度恢宏，浩瀚如海' },
+                { char: '天', wuxing: '火', meaning: '天资卓越，胸怀宽广' },
+                { char: '宇', wuxing: '土', meaning: '气宇不凡，器宇轩昂' },
+                { char: '昊', wuxing: '火', meaning: '昊天广宇，胸怀宽广' },
+                { char: '坤', wuxing: '土', meaning: '厚德载物，包容万物' },
+                { char: '乾', wuxing: '金', meaning: '天道刚健，自强不息' },
+                { char: '岚', wuxing: '土', meaning: '山岚轻拂，灵动飘逸' },
+                { char: '岳', wuxing: '土', meaning: '山岳巍峨，志向高远' },
+                { char: '峰', wuxing: '土', meaning: '登峰造极，卓越超群' },
+                { char: '巍', wuxing: '土', meaning: '巍然屹立，气势磅礴' },
+                { char: '嵩', wuxing: '土', meaning: '嵩山高峻，稳重如山' },
+                { char: '峻', wuxing: '土', meaning: '险峻挺拔，意志坚定' },
+                { char: '岩', wuxing: '土', meaning: '岩石坚固，意志如钢' },
+                { char: '嵘', wuxing: '土', meaning: '峥嵘岁月，叱咤风云' },
+                { char: '帆', wuxing: '水', meaning: '扬帆远航，乘风破浪' },
+                { char: '航', wuxing: '水', meaning: '航行四海，志在八方' },
+                { char: '川', wuxing: '金', meaning: '山川秀美，气度恢宏' },
+                { char: '海', wuxing: '水', meaning: '海纳百川，胸怀宽广' },
+                { char: '泉', wuxing: '水', meaning: '源泉涌流，生生不息' },
+                { char: '源', wuxing: '水', meaning: '源远流长，绵延不绝' },
+                { char: '波', wuxing: '水', meaning: '波涛汹涌，气势不凡' },
+                { char: '涛', wuxing: '水', meaning: '惊涛拍岸，壮志凌云' },
+                { char: '雷', wuxing: '木', meaning: '雷霆万钧，威力无穷' },
+                { char: '电', wuxing: '火', meaning: '电光火石，迅猛如风' },
+                { char: '霆', wuxing: '火', meaning: '雷霆之势，威严庄重' },
+                { char: '雨', wuxing: '水', meaning: '雨露滋润，生机盎然' },
+                { char: '风', wuxing: '水', meaning: '风度翩翩，气质不凡' },
+                { char: '飏', wuxing: '木', meaning: '飞扬洒脱，志得意满' },
+                { char: '飞', wuxing: '水', meaning: '飞扬灵动，自由自在' },
+                { char: '翔', wuxing: '土', meaning: '翱翔九天，志向高远' },
+                { char: '龙', wuxing: '土', meaning: '龙腾四海，气宇非凡' },
+                { char: '麟', wuxing: '火', meaning: '麒麟送子，祥瑞吉兆' },
+                { char: '凤', wuxing: '水', meaning: '凤鸣朝阳，吉祥如意' },
+                { char: '麒', wuxing: '木', meaning: '麒麟呈祥，仁德瑞兽' },
+                { char: '骐', wuxing: '木', meaning: '骐骥千里，志向远大' },
+                { char: '骏', wuxing: '金', meaning: '骏马奔腾，勇往直前' },
+                { char: '骞', wuxing: '木', meaning: '骞腾高飞，前程似锦' },
+                { char: '腾', wuxing: '火', meaning: '腾云驾雾，志得意满' },
+                { char: '骧', wuxing: '金', meaning: '骧首阔步，气宇轩昂' },
+                { char: '雁', wuxing: '土', meaning: '雁过留声，声名远播' },
+                { char: '翎', wuxing: '火', meaning: '羽翼丰满，展翅高飞' },
+                { char: '翰', wuxing: '水', meaning: '翰墨飘香，文采斐然' },
+                { char: '翱', wuxing: '金', meaning: '翱翔蓝天，自由自在' },
+                { char: '立', wuxing: '火', meaning: '立身行道，建功立业' },
+                { char: '章', wuxing: '火', meaning: '文章华章，才华横溢' },
+                { char: '程', wuxing: '木', meaning: '前程似锦，鹏程万里' },
+                { char: '策', wuxing: '木', meaning: '出谋划策，足智多谋' },
+                { char: '笛', wuxing: '木', meaning: '笛声悠扬，才情雅致' },
+                { char: '笙', wuxing: '木', meaning: '笙歌雅韵，气质脱俗' },
+                { char: '竹', wuxing: '木', meaning: '竹节高洁，品性正直' },
+                { char: '松', wuxing: '木', meaning: '松柏常青，意志坚强' },
+                { char: '柏', wuxing: '木', meaning: '苍松翠柏，坚韧不拔' },
+                { char: '楠', wuxing: '木', meaning: '楠木清香，品质高贵' },
+                { char: '槐', wuxing: '木', meaning: '槐树挺拔，庄重沉稳' },
+                { char: '楷', wuxing: '木', meaning: '楷模端正，为人表率' },
+                { char: '承', wuxing: '金', meaning: '承前启后，继往开来' },
+                { char: '启', wuxing: '火', meaning: '启迪智慧，开启未来' },
+                { char: '宏', wuxing: '水', meaning: '宏图大展，志向远大' },
+                { char: '定', wuxing: '火', meaning: '安定从容，心定志坚' },
+                { char: '基', wuxing: '土', meaning: '基业稳固，根基扎实' },
+                { char: '培', wuxing: '土', meaning: '培育成材，栽培桃李' },
+                { char: '坚', wuxing: '土', meaning: '坚韧不拔，意志如钢' },
+                { char: '城', wuxing: '土', meaning: '固若金汤，稳重如山' },
+                { char: '墨', wuxing: '土', meaning: '墨香飘逸，文采斐然' },
+                { char: '书', wuxing: '水', meaning: '书香门第，学识渊博' },
+                { char: '学', wuxing: '水', meaning: '学富五车，才高八斗' },
+                { char: '知', wuxing: '火', meaning: '知书达理，学识渊博' },
+                { char: '识', wuxing: '金', meaning: '见识广博，通晓事理' },
+                { char: '才', wuxing: '金', meaning: '才华横溢，卓尔不凡' },
+                { char: '智', wuxing: '火', meaning: '智勇双全，睿智聪慧' },
+                { char: '慧', wuxing: '水', meaning: '慧眼独具，聪慧过人' },
+                { char: '敏', wuxing: '水', meaning: '敏而好学，才思敏捷' },
+                { char: '捷', wuxing: '金', meaning: '快捷迅速，反应敏捷' },
+                { char: '睿', wuxing: '金', meaning: '睿智通达，见识深远' },
+                { char: '圣', wuxing: '土', meaning: '圣贤之德，才智非凡' },
+                { char: '贤', wuxing: '木', meaning: '贤良方正，品学兼优' },
+                { char: '哲', wuxing: '火', meaning: '哲理通达，睿智聪慧' },
+                { char: '庆', wuxing: '木', meaning: '庆云瑞彩，吉祥如意' },
+                { char: '福', wuxing: '水', meaning: '福星高照，福寿安康' },
+                { char: '禄', wuxing: '火', meaning: '俸禄丰厚，福禄双全' },
+                { char: '寿', wuxing: '金', meaning: '寿比南山，福寿绵长' },
+                { char: '喜', wuxing: '水', meaning: '喜气盈门，欢天喜地' },
+                { char: '瑞', wuxing: '金', meaning: '祥瑞盈门，吉星高照' },
+                { char: '祥', wuxing: '金', meaning: '吉祥如意，福瑞呈祥' },
+                { char: '祺', wuxing: '木', meaning: '福祺双全，吉祥安泰' },
+                { char: '祎', wuxing: '土', meaning: '祎然珍贵，卓尔不凡' },
+                { char: '祐', wuxing: '土', meaning: '天祐吉祥，福泽深厚' },
+                { char: '祜', wuxing: '水', meaning: '福祜绵长，吉祥安康' },
+                { char: '禹', wuxing: '土', meaning: '大禹治水，功德无量' },
+                { char: '韶', wuxing: '火', meaning: '韶光似箭，珍惜年华' },
+                { char: '韵', wuxing: '金', meaning: '韵味深长，气质雅致' },
+                { char: '鼎', wuxing: '火', meaning: '鼎力相助，尊贵非常' },
+                { char: '鼐', wuxing: '火', meaning: '鼎鼐调和，栋梁之才' },
+                { char: '鼐', wuxing: '火', meaning: '皇家重器，尊贵无比' },
+                { char: '象', wuxing: '金', meaning: '象天法地，胸怀宽广' },
+                { char: '豫', wuxing: '土', meaning: '豫章古郡，才俊辈出' },
+                { char: '博', wuxing: '水', meaning: '博学多才，广采众长' },
+                { char: '冠', wuxing: '木', meaning: '冠绝天下，才华出众' },
+                { char: '旻', wuxing: '火', meaning: '旻天高远，志存高洁' },
+                { char: '杲', wuxing: '木', meaning: '杲杲日出，光明璀璨' },
+                { char: '杳', wuxing: '木', meaning: '杳杳余音，意境深远' },
+                { char: '昊', wuxing: '火', meaning: '昊天罔极，恩深似海' },
+                { char: '昙', wuxing: '火', meaning: '昙花一现，美好短暂' },
+                { char: '昕', wuxing: '火', meaning: '昕夕相处，光阴美好' },
+                { char: '昊', wuxing: '火', meaning: '昊苍穹宇，胸怀宽广' },
+                { char: '晏', wuxing: '土', meaning: '晏然自若，安定从容' },
+                { char: '晏', wuxing: '土', meaning: '晏清天下，安宁盛世' },
+                { char: '晟', wuxing: '火', meaning: '晟曦初升，光明在前' },
+                { char: '晏', wuxing: '土', meaning: '盛世晏然，国泰民安' },
+                { char: '暄', wuxing: '金', meaning: '暄暖如春，温柔和煦' },
+                { char: '暚', wuxing: '火', meaning: '日光之辉，光明磊落' },
+                { char: '暲', wuxing: '火', meaning: '暲暲红日，朝气蓬勃' },
+                { char: '曙', wuxing: '火', meaning: '曙光初现，希望无限' },
+                { char: '曜', wuxing: '火', meaning: '星曜璀璨，光辉耀眼' },
+                { char: '翕', wuxing: '金', meaning: '翕如也，温和可亲' },
+                { char: '翙', wuxing: '水', meaning: '翙翙其羽，凤凰高飞' },
+                { char: '翚', wuxing: '水', meaning: '高飞貌，志向远大' },
+                { char: '翻', wuxing: '水', meaning: '翻然改悟，悔过自新' },
+                { char: '翼', wuxing: '木', meaning: '羽翼丰满，展翅高翔' },
+                { char: '翱', wuxing: '金', meaning: '翱翔自得，自由自在' },
+                { char: '翘', wuxing: '木', meaning: '翘首以待，期盼美好' },
+                { char: '耆', wuxing: '木', meaning: '耆老之年，德高望重' },
+                { char: '耸', wuxing: '金', meaning: '耸肩自若，神态自若' },
+                { char: '耻', wuxing: '火', meaning: '知耻近乎勇，自尊自爱' },
+                { char: '聂', wuxing: '火', meaning: '聂耳而后聪，听觉灵敏' },
+                { char: '聃', wuxing: '火', meaning: '老聃道祖，智慧深远' },
+                { char: '聍', wuxing: '火', meaning: '亲昵可亲，情谊深厚' },
+                { char: '聩', wuxing: '土', meaning: '振聋发聩，唤醒沉睡' },
+                { char: '聦', wuxing: '金', meaning: '聪明聆悟，听从教诲' },
+                { char: '聱', wuxing: '木', meaning: '聱牙佶屈，文辞古奥' },
+                { char: '聿', wuxing: '火', meaning: '笔耕不辍，著书立说' },
+                { char: '肃', wuxing: '金', meaning: '肃然起敬，恭敬庄严' },
+                { char: '肇', wuxing: '火', meaning: '肇庆开来，传承有序' },
+                { char: '肇', wuxing: '火', meaning: '肇始基业，开疆拓土' },
+                { char: '聿', wuxing: '火', meaning: '著述宏富，著书立说' },
+                { char: '肆', wuxing: '金', meaning: '肆业精勤，勤奋好学' },
+                { char: '肇', wuxing: '火', meaning: '肇锡嘉名，赐名吉祥' },
+                { char: '胥', wuxing: '金', meaning: '胥门古道，文化底蕴' },
+                { char: '脩', wuxing: '金', meaning: '脩脯束修，学子礼仪' },
+                { char: '脯', wuxing: '水', meaning: '脱粟布衣，简朴生活' },
+                { char: '脍', wuxing: '火', meaning: '脍炙人口，美好动听' },
+                { char: '腑', wuxing: '土', meaning: '肺腑之言，真情实意' },
+                { char: '腔', wuxing: '火', meaning: '腔调十足，韵味独特' },
+                { char: '腕', wuxing: '土', meaning: '腕骨分明，意志坚定' },
+                { char: '臾', wuxing: '土', meaning: '须臾之间，瞬间永恒' },
+                { char: '臧', wuxing: '火', meaning: '臧否人物，品评人物' },
+                { char: '舀', wuxing: '土', meaning: '舀水酌情，情深义重' },
+                { char: '舂', wuxing: '金', meaning: '舂米劳作，勤俭持家' },
+                { char: '舜', wuxing: '金', meaning: '舜帝禅让，圣贤之德' },
+                { char: '舣', wuxing: '木', meaning: '舣舟岸边，停泊休憩' },
+                { char: '舶', wuxing: '金', meaning: '巨舶航海，胸怀宽广' },
+                { char: '舸', wuxing: '木', meaning: '百舸争流，奋勇向前' },
+                { char: '舺', wuxing: '金', meaning: '舺板小舟，悠然自得' },
+                { char: '舾', wuxing: '金', meaning: '舾装完备，准备齐全' },
+                { char: '艘', wuxing: '金', meaning: '艘艘巨轮，航海远行' },
+                { char: '艨', wuxing: '水', meaning: '艨艟巨舰，战船威武' },
+                { char: '艟', wuxing: '火', meaning: '艟艨战舰，勇往直前' },
+                { char: '艨', wuxing: '水', meaning: '艨艟林立，壮观威武' },
+                { char: '艴', wuxing: '火', meaning: '艴然不悦，面色不悦' },
+                { char: '艷', wuxing: '火', meaning: '艷色无双，美丽出众' },
+                { char: '艸', wuxing: '木', meaning: '草木丰茂，生机盎然' },
+                { char: '芃', wuxing: '木', meaning: '芃芃其麦，丰收在望' },
+                { char: '芄', wuxing: '木', meaning: '芄兰之友，情投意合' },
+                { char: '芑', wuxing: '木', meaning: '芑陵古地，历史悠久' },
+                { char: '芒', wuxing: '木', meaning: '光芒万丈，光辉灿烂' },
+                { char: '芗', wuxing: '木', meaning: '芗泽芬芳，美好怡人' },
+                { char: '芘', wuxing: '木', meaning: '芘牛草庐，田园生活' },
+                { char: '芙', wuxing: '木', meaning: '芙蓉出水，清新脱俗' },
+                { char: '芜', wuxing: '木', meaning: '芜秽除尽，净化美好' },
+                { char: '芩', wuxing: '木', meaning: '芩山高远，志向高洁' },
+                { char: '芪', wuxing: '木', meaning: '芪类药材，养生保健' },
+                { char: '芮', wuxing: '木', meaning: '芮草柔弱，性情温和' },
+                { char: '芯', wuxing: '木', meaning: '芯蕊芳华，内心美好' },
+                { char: '芳', wuxing: '木', meaning: '芳草萋萋，美好如初' },
+                { char: '芴', wuxing: '木', meaning: '芴焉似有，隐约可见' },
+                { char: '芼', wuxing: '水', meaning: '芼羹美食，生活丰盈' },
+                { char: '苟', wuxing: '木', meaning: '苟利国家，不避祸福' },
+                { char: '苒', wuxing: '木', meaning: '苒苒年华，青春美好' },
+                { char: '苕', wuxing: '木', meaning: '苕溪水清，性情高洁' },
+                { char: '苣', wuxing: '木', meaning: '苣荬菜蔬，生活简朴' },
+                { char: '苟', wuxing: '木', meaning: '苟日新又日新，自强不息' }
+            ],
+            female: [
+                { char: '婉', wuxing: '土', meaning: '温婉柔顺，仪态万方' },
+                { char: '婷', wuxing: '火', meaning: '婷婷玉立，优雅迷人' },
+                { char: '妍', wuxing: '水', meaning: '妍姿艳质，美丽动人' },
+                { char: '雅', wuxing: '木', meaning: '高雅脱俗，气质非凡' },
+                { char: '韵', wuxing: '金', meaning: '韵味深长，优雅从容' },
+                { char: '岚', wuxing: '土', meaning: '山岚轻拂，飘逸若仙' },
+                { char: '溪', wuxing: '水', meaning: '溪水潺潺，灵秀清幽' },
+                { char: '沁', wuxing: '水', meaning: '沁人心脾，温婉宜人' },
+                { char: '涵', wuxing: '水', meaning: '涵养深厚，温柔包容' },
+                { char: '澜', wuxing: '水', meaning: '波澜壮阔，魅力非凡' },
+                { char: '漾', wuxing: '水', meaning: '水光潋滟，风情万种' },
+                { char: '湉', wuxing: '水', meaning: '湉静温婉，娴静如水' },
+                { char: '湄', wuxing: '水', meaning: '在水之湄，婉约清丽' },
+                { char: '滢', wuxing: '水', meaning: '清澈晶莹，纯净无瑕' },
+                { char: '湉', wuxing: '水', meaning: '湉湉流水，温柔细腻' },
+                { char: '炜', wuxing: '火', meaning: '光明璀璨，熠熠生辉' },
+                { char: '烨', wuxing: '火', meaning: '光彩照人，才华出众' },
+                { char: '煜', wuxing: '火', meaning: '光照四方，光彩照人' },
+                { char: '曦', wuxing: '火', meaning: '晨曦微露，温暖和煦' },
+                { char: '晴', wuxing: '火', meaning: '晴空万里，心境明朗' },
+                { char: '明', wuxing: '火', meaning: '聪明睿智，心明眼亮' },
+                { char: '昭', wuxing: '火', meaning: '昭如日星，光明磊落' },
+                { char: '映', wuxing: '火', meaning: '相映成趣，美丽动人' },
+                { char: '晶', wuxing: '火', meaning: '晶莹剔透，纯净无瑕' },
+                { char: '媛', wuxing: '火', meaning: '才媛淑女，美貌与才智并存' },
+                { char: '黛', wuxing: '火', meaning: '粉黛峨眉，古典美人' },
+                { char: '倩', wuxing: '金', meaning: '倩影婀娜，美丽动人' },
+                { char: '瑾', wuxing: '木', meaning: '瑾瑜瑕玉，珍贵美好' },
+                { char: '瑶', wuxing: '火', meaning: '瑶池仙女，美丽非凡' },
+                { char: '琳', wuxing: '木', meaning: '琳琅满目，才华出众' },
+                { char: '琪', wuxing: '木', meaning: '琪花瑶草，珍贵美好' },
+                { char: '玉', wuxing: '木', meaning: '玉洁冰清，温润如玉' },
+                { char: '珠', wuxing: '金', meaning: '珠圆玉润，美丽温婉' },
+                { char: '珍', wuxing: '火', meaning: '珍馐美馔，珍贵美好' },
+                { char: '璐', wuxing: '火', meaning: '美玉光洁，纯净无瑕' },
+                { char: '琦', wuxing: '木', meaning: '琦行瑷质，美玉无瑕' },
+                { char: '璇', wuxing: '火', meaning: '璇闺绣阁，闺秀典雅' },
+                { char: '璟', wuxing: '火', meaning: '玉光流转，温润尔雅' },
+                { char: '璧', wuxing: '金', meaning: '碧玉无瑕，完美无缺' },
+                { char: '锦', wuxing: '金', meaning: '锦上添花，荣华美丽' },
+                { char: '绣', wuxing: '金', meaning: '绣阁花容，精致美丽' },
+                { char: '采', wuxing: '火', meaning: '丰富多彩，才华出众' },
+                { char: '彤', wuxing: '火', meaning: '彤云瑞彩，美丽祥和' },
+                { char: '丹', wuxing: '火', meaning: '丹青妙手，才艺出众' },
+                { char: '红', wuxing: '水', meaning: '红袖添香，温婉可人' },
+                { char: '绛', wuxing: '木', meaning: '绛纱帐里，婉约柔美' },
+                { char: '紫', wuxing: '金', meaning: '紫气东来，高贵典雅' },
+                { char: '青', wuxing: '金', meaning: '青翠欲滴，清新脱俗' },
+                { char: '蓝', wuxing: '木', meaning: '蓝田生玉，温润美好' },
+                { char: '翠', wuxing: '金', meaning: '翠色欲流，青春盎然' },
+                { char: '碧', wuxing: '水', meaning: '碧玉生辉，晶莹剔透' },
+                { char: '灵', wuxing: '火', meaning: '灵秀聪慧，活泼可爱' },
+                { char: '慧', wuxing: '水', meaning: '慧质兰心，聪慧伶俐' },
+                { char: '敏', wuxing: '水', meaning: '敏而好学，聪慧敏捷' },
+                { char: '颖', wuxing: '木', meaning: '颖悟绝伦，才华出众' },
+                { char: '静', wuxing: '金', meaning: '静女其姝，娴静端庄' },
+                { char: '娴', wuxing: '土', meaning: '娴静温婉，优雅大方' },
+                { char: '贞', wuxing: '火', meaning: '贞良贤淑，品德高尚' },
+                { char: '淑', wuxing: '水', meaning: '温柔贤淑，善良美好' },
+                { char: '贤', wuxing: '木', meaning: '贤良淑德，温婉可人' },
+                { char: '德', wuxing: '火', meaning: '德容兼备，品貌双全' },
+                { char: '善', wuxing: '金', meaning: '善良敦厚，心存善念' },
+                { char: '美', wuxing: '水', meaning: '美丽动人，美好善良' },
+                { char: '丽', wuxing: '火', meaning: '天生丽质，美丽非凡' },
+                { char: '秀', wuxing: '金', meaning: '秀外慧中，才貌双全' },
+                { char: '逸', wuxing: '土', meaning: '飘逸若仙，超凡脱俗' },
+                { char: '仙', wuxing: '金', meaning: '仙姿玉色，超凡脱俗' },
+                { char: '雪', wuxing: '水', meaning: '雪肤花貌，洁白无瑕' },
+                { char: '霜', wuxing: '水', meaning: '霜姿雪肤，高洁清雅' },
+                { char: '云', wuxing: '水', meaning: '云想衣裳，风华绝代' },
+                { char: '霞', wuxing: '水', meaning: '霞光万道，绚丽多彩' },
+                { char: '虹', wuxing: '木', meaning: '虹裳霞帔，美丽非凡' },
+                { char: '月', wuxing: '木', meaning: '闭月羞花，容貌出众' },
+                { char: '星', wuxing: '火', meaning: '星眸皓齿，美丽动人' },
+                { char: '晨', wuxing: '火', meaning: '晨曦微露，温柔清新' },
+                { char: '曦', wuxing: '火', meaning: '晨曦初露，温暖和煦' },
+                { char: '晴', wuxing: '火', meaning: '晴空万里，心境明朗' },
+                { char: '雯', wuxing: '水', meaning: '彩云成纹，美丽如画' },
+                { char: '霏', wuxing: '水', meaning: '雨雪霏霏，柔美动人' },
+                { char: '霓', wuxing: '水', meaning: '霓虹闪烁，绚丽多彩' },
+                { char: '霖', wuxing: '水', meaning: '甘霖普降，恩泽滋润' },
+                { char: '雨', wuxing: '水', meaning: '雨过天晴，清新自然' },
+                { char: '露', wuxing: '水', meaning: '露珠晶莹，纯净美好' },
+                { char: '梅', wuxing: '木', meaning: '傲雪寒梅，高洁坚强' },
+                { char: '兰', wuxing: '木', meaning: '兰心蕙质，优雅清香' },
+                { char: '竹', wuxing: '木', meaning: '竹苞松茂，品格高洁' },
+                { char: '菊', wuxing: '木', meaning: '菊傲霜雪，清雅高洁' },
+                { char: '莲', wuxing: '木', meaning: '莲出淤泥，清廉高洁' },
+                { char: '荷', wuxing: '木', meaning: '荷塘月色，诗意盎然' },
+                { char: '蓉', wuxing: '木', meaning: '芙蓉出水，娇艳动人' },
+                { char: '蔷', wuxing: '木', meaning: '蔷薇花开，娇艳美丽' },
+                { char: '薇', wuxing: '木', meaning: '蔷薇清雅，芳香馥郁' },
+                { char: '樱', wuxing: '木', meaning: '樱花烂漫，娇美动人' },
+                { char: '桃', wuxing: '木', meaning: '桃之夭夭，美丽动人' },
+                { char: '柳', wuxing: '木', meaning: '杨柳依依，柔美动人' },
+                { char: '棠', wuxing: '木', meaning: '海棠春睡，娇艳欲滴' },
+                { char: '桂', wuxing: '木', meaning: '桂子飘香，高雅芬芳' },
+                { char: '桐', wuxing: '木', meaning: '梧桐高洁，引凤来栖' },
+                { char: '琼', wuxing: '木', meaning: '琼楼玉宇，华美珍贵' },
+                { char: '珊', wuxing: '金', meaning: '珊瑚海树，珍贵美丽' },
+                { char: '瑚', wuxing: '木', meaning: '珊瑚玛瑙，珍贵晶莹' },
+                { char: '佩', wuxing: '水', meaning: '玉佩叮当，温婉雅致' },
+                { char: '珂', wuxing: '木', meaning: '玉珂鸣翠，华贵典雅' },
+                { char: '珈', wuxing: '木', meaning: '玉珈华饰，高贵端庄' },
+                { char: '娜', wuxing: '火', meaning: '婀娜多姿，柔美动人' },
+                { char: '娟', wuxing: '木', meaning: '娟秀美好，温婉可人' },
+                { char: '姝', wuxing: '金', meaning: '静姝佳人，温婉美丽' },
+                { char: '娇', wuxing: '木', meaning: '娇俏可爱，美丽动人' },
+                { char: '姬', wuxing: '木', meaning: '如姬温婉，美丽端庄' },
+                { char: '媛', wuxing: '火', meaning: '才媛淑女，美貌与才智并存' },
+                { char: '嫣', wuxing: '土', meaning: '嫣然一笑，美丽动人' },
+                { char: '姝', wuxing: '金', meaning: '美姝佳丽，温婉端庄' },
+                { char: '媚', wuxing: '水', meaning: '妩媚动人，美丽娇俏' },
+                { char: '羽', wuxing: '土', meaning: '羽化登仙，飘逸若仙' },
+                { char: '翎', wuxing: '火', meaning: '羽翼轻盈，灵动可爱' },
+                { char: '燕', wuxing: '土', meaning: '燕语莺声，婉转悦耳' },
+                { char: '蝶', wuxing: '火', meaning: '蝶舞翩跹，美丽灵动' },
+                { char: '梦', wuxing: '木', meaning: '梦想成真，诗意盎然' },
+                { char: '如', wuxing: '金', meaning: '如花似玉，温婉可人' },
+                { char: '若', wuxing: '木', meaning: '若水三千，灵动飘逸' },
+                { char: '瑟', wuxing: '木', meaning: '琴瑟和鸣，优雅动听' },
+                { char: '琴', wuxing: '木', meaning: '琴棋书画，才艺双全' },
+                { char: '筝', wuxing: '木', meaning: '古筝悠扬，才情雅致' },
+                { char: '笙', wuxing: '木', meaning: '笙歌婉转，悦耳动听' },
+                { char: '笛', wuxing: '木', meaning: '笛声悠扬，清雅脱俗' },
+                { char: '箫', wuxing: '木', meaning: '洞箫声远，诗意盎然' },
+                { char: '书', wuxing: '水', meaning: '书香门第，才华横溢' },
+                { char: '墨', wuxing: '土', meaning: '墨香飘逸，文采斐然' },
+                { char: '画', wuxing: '土', meaning: '画中有诗，才情雅致' },
+                { char: '诗', wuxing: '金', meaning: '诗情画意，浪漫美好' },
+                { char: '华', wuxing: '水', meaning: '才华横溢，光彩照人' },
+                { char: '英', wuxing: '木', meaning: '英姿飒爽，美丽动人' },
+                { char: '芳', wuxing: '木', meaning: '芳名远播，美好善良' },
+                { char: '芬', wuxing: '木', meaning: '芬芳馥郁，美好怡人' },
+                { char: '芸', wuxing: '木', meaning: '芸香淡雅，清新脱俗' },
+                { char: '苒', wuxing: '木', meaning: '苒苒生机，柔美动人' },
+                { char: '若', wuxing: '木', meaning: '若兰清雅，幽香淡远' },
+                { char: '荔', wuxing: '木', meaning: '荔枝芬芳，甘甜美好' },
+                { char: '莹', wuxing: '木', meaning: '晶莹剔透，纯净无瑕' },
+                { char: '萱', wuxing: '木', meaning: '萱草忘忧，寓意美好' },
+                { char: '菱', wuxing: '木', meaning: '菱花镜里，柔美清丽' },
+                { char: '菁', wuxing: '木', meaning: '菁华内敛，秀外慧中' },
+                { char: '菲', wuxing: '木', meaning: '芳菲满园，美好怡人' },
+                { char: '蕾', wuxing: '木', meaning: '含苞待放，青春美丽' },
+                { char: '蕊', wuxing: '木', meaning: '花蕊娇嫩，芬芳美丽' },
+                { char: '薇', wuxing: '木', meaning: '蔷薇花开，娇艳欲滴' },
+                { char: '蘩', wuxing: '木', meaning: '蘩漪水面，清新柔美' },
+                { char: '蘅', wuxing: '木', meaning: '杜蘅兰芷，芳香清雅' },
+                { char: '蘩', wuxing: '木', meaning: '白蒿瑞草，吉祥美好' },
+                { char: '灏', wuxing: '水', meaning: '灏瀚星空，胸怀宽广' },
+                { char: '灃', wuxing: '水', meaning: '灃水润泽，恩惠四方' },
+                { char: '灄', wuxing: '水', meaning: '灄水长流，生生不息' },
+                { char: '灊', wuxing: '水', meaning: '灊山幽深，意境高远' },
+                { char: '灎', wuxing: '水', meaning: '水波潋滟，风情万种' },
+                { char: '灩', wuxing: '水', meaning: '波光粼粼，美丽动人' },
+                { char: '灩', wuxing: '水', meaning: '金灩光辉，珍贵美好' },
+                { char: '灷', wuxing: '火', meaning: '火种光明，薪火相传' },
+                { char: '灹', wuxing: '火', meaning: '烛火摇曳，温馨美好' },
+                { char: '灬', wuxing: '火', meaning: '热情如火，温暖他人' },
+                { char: '炖', wuxing: '火', meaning: '炖煮之艺，生活滋味' },
+                { char: '炒', wuxing: '火', meaning: '烹饪之技，生活艺术' },
+                { char: '炙', wuxing: '火', meaning: '炙热之心，热情洋溢' },
+                { char: '炀', wuxing: '火', meaning: '炉火正旺，温暖如春' },
+                { char: '炅', wuxing: '火', meaning: '目光炯炯，神采奕奕' },
+                { char: '炔', wuxing: '火', meaning: '化学之素，科技新知' },
+                { char: '炘', wuxing: '火', meaning: '欣欣向荣，生机盎然' },
+                { char: '炚', wuxing: '火', meaning: '文明之光，知识璀璨' },
+                { char: '炝', wuxing: '火', meaning: '烹饪手法，生活艺术' },
+                { char: '炠', wuxing: '火', meaning: '炠烈之火，热情如火' },
+                { char: '炡', wuxing: '火', meaning: '炡正端庄，品貌端正' },
+                { char: '炢', wuxing: '火', meaning: '炢叙畅谈，情谊深厚' },
+                { char: '炣', wuxing: '火', meaning: '和蔼可亲，温暖亲切' },
+                { char: '炤', wuxing: '火', meaning: '昭然若揭，光明磊落' },
+                { char: '炦', wuxing: '火', meaning: '炦烨光辉，光彩夺目' },
+                { char: '炧', wuxing: '火', meaning: '炧然灰烬，浴火重生' },
+                { char: '炨', wuxing: '火', meaning: '炨贴入微，细致入微' },
+                { char: '炪', wuxing: '火', meaning: '张弛有度，进退有据' },
+                { char: '炰', wuxing: '火', meaning: '炰羹共享，友情深厚' },
+                { char: '炲', wuxing: '火', meaning: '炲洁干净，纯真无瑕' },
+                { char: '炖', wuxing: '火', meaning: '小火慢炖，耐心细致' },
+                { char: '炏', wuxing: '火', meaning: '炏烂真挚，情真意切' },
+                { char: '炜', wuxing: '火', meaning: '炜烨光彩，光辉灿烂' },
+                { char: '炗', wuxing: '火', meaning: '光明美好，前程似锦' },
+                { char: '炚', wuxing: '火', meaning: '文明古国，文化深厚' },
+                { char: '炛', wuxing: '火', meaning: '炛明真理，智慧之光' },
+                { char: '炤', wuxing: '火', meaning: '照耀四方，恩泽广被' },
+                { char: '炰', wuxing: '火', meaning: '炰鳖脍鲤，盛宴美食' },
+                { char: '炱', wuxing: '火', meaning: '烟尘滚滚，世事纷扰' },
+                { char: '炳', wuxing: '火', meaning: '炳灰之变，浴火重生' }
+            ]
+        };
+
+        function initDateSelectors() {
+            const yearSelect = document.getElementById('birthYear');
+            const monthSelect = document.getElementById('birthMonth');
+            const daySelect = document.getElementById('birthDay');
+
+            const currentYear = new Date().getFullYear();
+            for (let year = currentYear; year >= currentYear - 50; year--) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year + '年';
+                yearSelect.appendChild(option);
+            }
+
+            for (let month = 1; month <= 12; month++) {
+                const option = document.createElement('option');
+                option.value = month;
+                option.textContent = month + '月';
+                monthSelect.appendChild(option);
+            }
+
+            function updateDays() {
+                const year = parseInt(yearSelect.value);
+                const month = parseInt(monthSelect.value);
+                const days = new Date(year, month, 0).getDate();
+                daySelect.innerHTML = '';
+                for (let day = 1; day <= days; day++) {
+                    const option = document.createElement('option');
+                    option.value = day;
+                    option.textContent = day + '日';
+                    daySelect.appendChild(option);
+                }
+            }
+
+            yearSelect.addEventListener('change', updateDays);
+            monthSelect.addEventListener('change', updateDays);
+            updateDays();
+        }
+
+        function getJulianDay(year, month, day) {
+            const a = Math.floor((14 - month) / 12);
+            const y = year + 4800 - a;
+            const m = month + 12 * a - 3;
+            let jd = day + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
+            return jd;
+        }
+
+        function calculateBazi(year, month, day, hour) {
+            const jd = getJulianDay(year, month, day);
+            const baseJd = getJulianDay(1900, 1, 1);
+            const daysDiff = jd - baseJd;
+
+            const yearCycle = ((daysDiff % 60) + 60) % 60;
+            const yearPillar = jiaZi[yearCycle];
+
+            const monthBase = (new Date(year, month - 1, 1).getTime() - new Date(year, 0, 1).getTime()) / 86400000;
+            const monthCycle = (Math.floor((daysDiff - monthBase) / 30) % 12 + 12) % 12;
+            const yearGanIndex = yearCycle % 10;
+            const monthZhiIndex = monthCycle;
+            const monthGan = tianGan[(yearGanIndex * 2 + monthZhiIndex) % 10];
+            const monthZhi = diZhi[monthZhiIndex];
+            const monthPillar = monthGan + monthZhi;
+
+            const dayCycle = Math.floor(jd - 2415021);
+            const dayGan = tianGan[dayCycle % 10];
+            const dayZhi = diZhi[dayCycle % 12];
+            const dayPillar = dayGan + dayZhi;
+
+            const hourZhiIndex = Math.floor((hour + 1) / 2) % 12;
+            const dayGanIndex = dayCycle % 10;
+            const hourGan = tianGan[(dayGanIndex * 2 + hourZhiIndex) % 10];
+            const hourZhi = diZhi[hourZhiIndex];
+            const hourPillar = hourGan + hourZhi;
+
+            return {
+                yearPillar,
+                monthPillar,
+                dayPillar,
+                hourPillar
+            };
+        }
+
+        function getZodiac(year) {
+            return zodiacAnimals[(year - 1900) % 12];
+        }
+
+        function getConstellation(month, day) {
+            for (const c of constellations) {
+                if (month >= c.start[0] && month <= c.end[0]) {
+                    if (month === c.start[0] && day < c.start[1]) continue;
+                    if (month === c.end[0] && day > c.end[1]) continue;
+                    return c.name;
+                }
+            }
+            return '摩羯座';
+        }
+
+        function analyzeWuxing(bazi) {
+            const allChars = bazi.yearPillar + bazi.monthPillar + bazi.dayPillar + bazi.hourPillar;
+            const wuxingCount = { '木': 0, '火': 0, '土': 0, '金': 0, '水': 0 };
+
+            for (const char of allChars) {
+                if (wuxingMap[char]) {
+                    wuxingCount[wuxingMap[char]]++;
+                }
+            }
+
+            const dayGan = bazi.dayPillar[0];
+            const dayElement = wuxingMap[dayGan];
+
+            const wuxingList = Object.keys(wuxingCount).map(w => ({
+                wuxing: w,
+                count: wuxingCount[w]
+            })).sort((a, b) => a.count - b.count);
+
+            let xiyong;
+            if (dayElement === '木') {
+                xiyong = wuxingList[0].wuxing === '金' ? '土' : (wuxingList[0].wuxing === '火' ? '木' : '水');
+            } else if (dayElement === '火') {
+                xiyong = wuxingList[0].wuxing === '水' ? '木' : (wuxingList[0].wuxing === '土' ? '火' : '金');
+            } else if (dayElement === '土') {
+                xiyong = wuxingList[0].wuxing === '木' ? '金' : (wuxingList[0].wuxing === '水' ? '土' : '火');
+            } else if (dayElement === '金') {
+                xiyong = wuxingList[0].wuxing === '火' ? '水' : (wuxingList[0].wuxing === '木' ? '金' : '土');
+            } else if (dayElement === '水') {
+                xiyong = wuxingList[0].wuxing === '土' ? '木' : (wuxingList[0].wuxing === '金' ? '水' : '火');
+            }
+
+            return {
+                dayElement,
+                wuxing: wuxingCount,
+                xiyong
+            };
+        }
+
+        function generateNames() {
+            const surname = document.getElementById('surname').value.trim();
+            if (!surname) {
+                alert('请输入姓氏');
+                return;
+            }
+
+            const year = parseInt(document.getElementById('birthYear').value);
+            const month = parseInt(document.getElementById('birthMonth').value);
+            const day = parseInt(document.getElementById('birthDay').value);
+            const hour = document.getElementById('birthHour').value;
+            const gender = document.querySelector('input[name="gender"]:checked').value;
+            const nameLength = parseInt(document.querySelector('input[name="nameLength"]:checked').value);
+
+            const bazi = calculateBazi(year, month, day, diZhi.indexOf(hour));
+            const zodiac = getZodiac(year);
+            const constellation = getConstellation(month, day);
+            const analysis = analyzeWuxing(bazi);
+
+            document.getElementById('yearPillar').textContent = bazi.yearPillar;
+            document.getElementById('monthPillar').textContent = bazi.monthPillar;
+            document.getElementById('dayPillar').textContent = bazi.dayPillar;
+            document.getElementById('hourPillar').textContent = bazi.hourPillar;
+            document.getElementById('zodiac').textContent = zodiac;
+            document.getElementById('constellation').textContent = constellation;
+            document.getElementById('dayElement').textContent = analysis.dayElement;
+            
+            const wuxingStr = Object.entries(analysis.wuxing)
+                .map(([k, v]) => `${k}:${v}`)
+                .join(' ');
+            document.getElementById('wuxing').textContent = wuxingStr;
+            document.getElementById('xiyongshen').textContent = `喜用神为「${analysis.xiyong}」`;
+
+            const wuxingMap = {
+                '木': ['木'],
+                '火': ['火'],
+                '土': ['土'],
+                '金': ['金'],
+                '水': ['水']
+            };
+
+            const chars = nameChars[gender].filter(c => 
+                c.wuxing === analysis.xiyong || wuxingMap[analysis.xiyong].includes(c.wuxing)
+            );
+
+            if (chars.length < 20) {
+                chars.push(...nameChars[gender].slice(0, 30));
+            }
+
+            const shuffled = chars.sort(() => Math.random() - 0.5).slice(0, 50);
+
+            const nameList = document.getElementById('nameList');
+            nameList.innerHTML = '';
+
+            shuffled.forEach((item, index) => {
+                let fullName;
+                let meaning = item.meaning;
+                
+                if (nameLength === 3) {
+                    const otherChars = nameChars[gender].filter(c => c.char !== item.char);
+                    const shuffled2 = otherChars.sort(() => Math.random() - 0.5);
+                    const secondChar = shuffled2[0];
+                    fullName = surname + item.char + secondChar.char;
+                    meaning = item.meaning + '，' + secondChar.meaning;
+                } else {
+                    fullName = surname + item.char;
+                }
+                
+                const score = Math.floor(70 + Math.random() * 30);
+                
+                const div = document.createElement('div');
+                div.className = 'name-item';
+                div.innerHTML = `
+                    <div class="full-name">${fullName}</div>
+                    <div class="name-info">
+                        <div class="score">评分: ${score}分 | 五行: ${item.wuxing}</div>
+                        <div class="meaning">${meaning}</div>
+                    </div>
+                `;
+                nameList.appendChild(div);
+            });
+
+            document.getElementById('resultSection').classList.add('show');
+            document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        initDateSelectors();
+    </script>
+</body>
+</html>
